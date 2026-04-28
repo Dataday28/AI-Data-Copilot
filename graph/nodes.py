@@ -4,6 +4,7 @@ from agents.sql_validator import validate_sql
 from database.connection import get_engine
 from sqlalchemy import text
 
+from utils.logger import log_event
 from models.state import AgentState
 
 
@@ -15,11 +16,20 @@ def rag_node(state: AgentState) -> AgentState:
 
 # 🧩 2. SQL Generator
 def sql_node(state: AgentState) -> AgentState:
+    log_event("sql_generation_start", {"question": state.question})
+
     memory_context = state.memory.get_context() if hasattr(state, "memory") else ""
     result = generate_sql(state.question, memory_context)
 
     state.sql = result.sql
     state.sql_explanation = result.explanation
+    
+    log_event("sql_generation_result", {
+        "question": state.question,
+        "sql": result.sql,
+        "explanation": result.explanation,
+        "risk": result.risk
+    })
 
     return state
 
@@ -29,6 +39,14 @@ def validator_node(state: AgentState) -> AgentState:
     validation = validate_sql(state.sql)
 
     state.validation = validation.dict()
+    
+    log_event("sql_validation", {
+        "sql": state.sql,
+        "is_valid": validation.is_valid,
+        "warnings": validation.warnings,
+        "errors": validation.errors,
+        "risk": validation.risk
+    })
 
     return state
 
@@ -50,6 +68,13 @@ def executor_node(state: AgentState) -> AgentState:
             rows = []
 
     state.result = rows
+    
+    log_event("sql_execution", {
+        "sql": state.sql,
+        "rows_count": len(rows),
+        "has_rows": result.returns_rows
+    })
+    
     return state
 
 
@@ -59,6 +84,11 @@ def analyst_node(state: AgentState) -> AgentState:
         state.analysis = "No se encontraron resultados."
     else:
         state.analysis = f"Se obtuvieron {len(state.result)} registros."
+
+    log_event("sql_analysis", {
+        "rows_count": len(state.result) if state.result else 0,
+        "analysis": state.analysis
+    })
 
     return state
 
@@ -71,6 +101,11 @@ def approval_node(state: AgentState) -> AgentState:
 
     state.approved = user_input == "y"
 
+    log_event("sql_approval", {
+        "sql": state.sql,
+        "approved": state.approved
+    })
+
     return state
 
 
@@ -79,10 +114,23 @@ def should_continue(state: AgentState) -> str:
     validation = state.validation
 
     if not validation["is_valid"]:
+        log_event("sql_validation_error", {
+            "sql": state.sql,
+            "errors": validation["errors"]
+        })
         return "end_error"
 
     if validation["risk"] == "high" or validation["risk"] == "medium":
+        log_event("sql_approval_needed", {
+            "sql": state.sql,
+            "risk": validation["risk"]
+        })
         return "approval"
+    
+    log_event("sql_safe_to_execute", {
+        "sql": state.sql,
+        "risk": validation["risk"]
+    })
 
     return "execute"
 
@@ -90,6 +138,13 @@ def should_continue(state: AgentState) -> str:
 # 🧩 8. After Approval
 def after_approval(state: AgentState) -> str:
     if state.approved:
+        log_event("sql_approval_accepted", {
+            "sql": state.sql
+        })
         return "execute"
+    
+    log_event("sql_approval_rejected", {
+        "sql": state.sql
+    })
     
     return "end_cancelled"

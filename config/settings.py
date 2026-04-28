@@ -19,6 +19,13 @@ class Settings(BaseSettings):
     mysql_user: str = Field(default="root", alias="MYSQL_USER")
     mysql_password: str = Field(default="", alias="MYSQL_PASSWORD")
 
+    llm_base_url: str = Field(default="", alias="LLM_BASE_URL")
+    llm_api_key: str = Field(default="", alias="LLM_API_KEY")
+    llm_model: str = Field(default="gpt-3.5-turbo", alias="LLM_MODEL")
+    
+    rag_index_path: str = Field(default="./data/faiss_index", alias="RAG_INDEX_PATH")
+    rag_schema_path: str = Field(default="./data/schema.md", alias="RAG_SCHEMA_PATH")
+
     class Config:
         env_file = ".env"
         extra = "ignore"
