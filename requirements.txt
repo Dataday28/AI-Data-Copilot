@@ -7,4 +7,4 @@ langchain_openai
 sentence-transformers
 langchain-community
 chromadb
-
+langgraph

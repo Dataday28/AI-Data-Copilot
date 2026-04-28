@@ -9,6 +9,9 @@ from rag.indexer import index_schema
 from rag.retriever import retrieve_context
 
 from agents.sql_agent import generate_sql
+from agents.sql_validator import validate_sql
+from graph.workflow import build_workflow
+from models.state import AgentState
 
 
 app = typer.Typer()
@@ -85,22 +88,79 @@ def rag_query(question: str):
 @app.command()
 def sql_generate(question: str):
     try:
-        result = generate_sql(question)
+        sql_result = generate_sql(question)
+        validation = validate_sql(sql_result.sql)
 
         console.print("[cyan]Pregunta:[/cyan]")
         console.print(question)
 
         console.print("\n[green]SQL generado:[/green]")
-        console.print(result.sql)
+        console.print(sql_result.sql)
 
         console.print("\n[yellow]Explicación:[/yellow]")
-        console.print(result.explanation)
+        console.print(sql_result.explanation)
 
-        console.print(f"\n[red]Riesgo:[/red] {result.risk}")
+        console.print(f"\n[red]Riesgo:[/red] {sql_result.risk}")
 
     except Exception as error:
         console.print("[red]Error generando SQL[/red]")
         console.print(str(error))
+        
+@app.command()
+def sql_validate(query: str):
+    result = validate_sql(query)
+
+    console.print("[cyan]SQL:[/cyan]")
+    console.print(query)
+
+    console.print("\n[green]¿Válido?[/green]")
+    console.print(result.is_valid)
+
+    console.print("\n[yellow]Warnings:[/yellow]")
+    for w in result.warnings:
+        console.print(f"- {w}")
+
+    console.print("\n[red]Errores:[/red]")
+    for e in result.errors:
+        console.print(f"- {e}")
+
+    console.print(f"\n[bold]Riesgo:[/bold] {result.risk}")
+    
+    
+    
+@app.command()
+def ask(question: str):
+    try:
+        workflow = build_workflow()
+
+        state = AgentState(question=question)
+
+        result = workflow.invoke(state)
+
+        console.print(f"[bold yellow]Tipo de result:[/bold yellow] {type(result)}")
+        console.print(f"[bold yellow]Claves disponibles:[/bold yellow] {result.keys() if isinstance(result, dict) else 'No es dict'}")
+
+        console.print("\n[cyan]Pregunta:[/cyan]")
+        console.print(question)
+
+        console.print("\n[green]SQL:[/green]")
+        console.print(result["sql"])
+
+        console.print("\n[yellow]Validación:[/yellow]")
+        console.print(result["validation"])
+
+        if result["result"]:
+            console.print("\n[magenta]Resultados:[/magenta]")
+            for row in result["result"][:10]:
+                console.print(row)
+
+        console.print("\n[blue]Análisis:[/blue]")
+        console.print(result["analysis"])
+
+    except Exception as error:
+        console.print("[red]Error en pipeline[/red]")
+        console.print(str(error))
+        console.print_exception(show_locals=True)
 
 
 if __name__ == "__main__":
