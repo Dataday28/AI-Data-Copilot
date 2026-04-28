@@ -3,3 +3,8 @@ psycopg2-binary
 pymysql
 python-dotenv
 pydantic-settings
+langchain_openai
+sentence-transformers
+langchain-community
+chromadb
+

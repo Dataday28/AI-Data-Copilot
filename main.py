@@ -1,8 +1,14 @@
 import typer
 from rich.console import Console
+
 from database.connection import test_connection
 from database.schema_reader import get_database_schema, save_schema_markdown
 from config.settings import settings
+
+from rag.indexer import index_schema
+from rag.retriever import retrieve_context
+
+from agents.sql_agent import generate_sql
 
 
 app = typer.Typer()
@@ -52,6 +58,48 @@ def schema_export():
 
     except Exception as error:
         console.print("[red]Error al exportar schema[/red]")
+        console.print(str(error))
+        
+@app.command()
+def rag_index():
+    try:
+        count = index_schema()
+        console.print(f"[green]Schema indexado correctamente[/green]")
+        console.print(f"Chunks creados: [yellow]{count}[/yellow]")
+    except Exception as error:
+        console.print("[red]Error indexando schema[/red]")
+        console.print(str(error))
+        
+@app.command()
+def rag_query(question: str):
+    try:
+        context = retrieve_context(question)
+
+        console.print("[cyan]Contexto recuperado:[/cyan]\n")
+        console.print(context)
+
+    except Exception as error:
+        console.print("[red]Error en retrieval[/red]")
+        console.print(str(error))
+        
+@app.command()
+def sql_generate(question: str):
+    try:
+        result = generate_sql(question)
+
+        console.print("[cyan]Pregunta:[/cyan]")
+        console.print(question)
+
+        console.print("\n[green]SQL generado:[/green]")
+        console.print(result.sql)
+
+        console.print("\n[yellow]Explicación:[/yellow]")
+        console.print(result.explanation)
+
+        console.print(f"\n[red]Riesgo:[/red] {result.risk}")
+
+    except Exception as error:
+        console.print("[red]Error generando SQL[/red]")
         console.print(str(error))
 
 
