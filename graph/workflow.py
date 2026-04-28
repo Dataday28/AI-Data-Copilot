@@ -7,7 +7,9 @@ from graph.nodes import (
     validator_node,
     executor_node,
     analyst_node,
-    should_continue
+    approval_node,
+    should_continue,
+    after_approval
 )
 
 
@@ -17,6 +19,7 @@ def build_workflow():
     graph.add_node("rag", rag_node)
     graph.add_node("sql", sql_node)
     graph.add_node("validator", validator_node)
+    graph.add_node("approval", approval_node)
     graph.add_node("executor", executor_node)
     graph.add_node("analyst", analyst_node)
 
@@ -32,8 +35,17 @@ def build_workflow():
         should_continue,
         {
             "execute": "executor",
-            "requires_approval": END,  # luego metemos HITL
+            "approval": "approval",
             "end_error": END
+        }
+    )
+    
+    graph.add_conditional_edges(
+        "approval",
+        after_approval,
+        {
+            "execute": "executor",
+            "end_cancelled": END
         }
     )
 

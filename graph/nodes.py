@@ -38,7 +38,15 @@ def executor_node(state: AgentState) -> AgentState:
 
     with engine.connect() as conn:
         result = conn.execute(text(state.sql))
-        rows = result.fetchall()
+        
+        if state.validation["risk"] == "high" or state.validation["risk"] == "medium":
+            conn.commit()
+
+        # 1. Verificar si hay columnas
+        if result.returns_rows:
+            rows = result.fetchall()
+        else:
+            rows = []
 
     state.result = rows
     return state
@@ -53,13 +61,34 @@ def analyst_node(state: AgentState) -> AgentState:
 
     return state
 
+# 🧩 6. Approval node
+def approval_node(state: AgentState) -> AgentState:
+    print("\n⚠️ Esta consulta es riesgosa:")
+    print(state.sql)
+
+    user_input = input("\n¿Deseas ejecutarla? (y/n): ").lower()
+
+    state.approved = user_input == "y"
+
+    return state
+
+
+# 🧩 7. Conditional Edge
 def should_continue(state: AgentState) -> str:
     validation = state.validation
 
     if not validation["is_valid"]:
         return "end_error"
 
-    if validation["risk"] == "high":
-        return "requires_approval"
+    if validation["risk"] == "high" or validation["risk"] == "medium":
+        return "approval"
 
     return "execute"
+
+
+# 🧩 8. After Approval
+def after_approval(state: AgentState) -> str:
+    if state.approved:
+        return "execute"
+    
+    return "end_cancelled"

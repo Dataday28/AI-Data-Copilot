@@ -1,5 +1,6 @@
 import typer
 from rich.console import Console
+import traceback
 
 from database.connection import test_connection
 from database.schema_reader import get_database_schema, save_schema_markdown
@@ -160,8 +161,7 @@ def ask(question: str):
     except Exception as error:
         console.print("[red]Error en pipeline[/red]")
         console.print(str(error))
-        console.print_exception(show_locals=True)
-
+        traceback.print_exc()
 
 if __name__ == "__main__":
     app()

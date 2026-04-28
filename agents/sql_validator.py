@@ -4,7 +4,7 @@ from database.schema_utils import get_schema_map
 
 
 FORBIDDEN_KEYWORDS = [
-    "INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "TRUNCATE"
+    "DELETE", "DROP"
 ]
 
 
