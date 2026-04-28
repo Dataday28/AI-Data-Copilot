@@ -7,6 +7,7 @@ from graph.nodes import (
     validator_node,
     executor_node,
     analyst_node,
+    visualization_node,
     approval_node,
     should_continue,
     after_approval
@@ -22,6 +23,7 @@ def build_workflow():
     graph.add_node("approval", approval_node)
     graph.add_node("executor", executor_node)
     graph.add_node("analyst", analyst_node)
+    graph.add_node("visualization", visualization_node)
 
     # flujo principal
     graph.set_entry_point("rag")
@@ -50,6 +52,7 @@ def build_workflow():
     )
 
     graph.add_edge("executor", "analyst")
-    graph.add_edge("analyst", END)
+    graph.add_edge("analyst", "visualization")
+    graph.add_edge("visualization", END)
 
     return graph.compile()

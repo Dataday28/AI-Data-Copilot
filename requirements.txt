@@ -8,3 +8,5 @@ sentence-transformers
 langchain-community
 chromadb
 langgraph
+matplotlib
+pandas

@@ -1,4 +1,4 @@
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from pydantic import BaseModel
 
 
@@ -15,4 +15,10 @@ class AgentState(BaseModel):
     approved: Optional[bool] = None
 
     result: Optional[Any] = None
+    result_columns: Optional[List[str]] = None
+
     analysis: Optional[str] = None
+
+    should_visualize: bool = False
+    chart_type: Optional[str] = None
+    chart_path: Optional[str] = None

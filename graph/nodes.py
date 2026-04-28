@@ -1,11 +1,16 @@
 from rag.retriever import retrieve_context
-from agents.sql_agent import generate_sql
-from agents.sql_validator import validate_sql
 from database.connection import get_engine
 from sqlalchemy import text
 
 from utils.logger import log_event
 from models.state import AgentState
+
+from agents.sql_agent import generate_sql
+from agents.sql_validator import validate_sql
+from agents.analyst_agent import analyze_result
+from agents.visualization_router import decide_visualization
+
+from tools.chart_tool import create_chart
 
 
 # 🧩 1. RAG
@@ -64,10 +69,12 @@ def executor_node(state: AgentState) -> AgentState:
         # 1. Verificar si hay columnas
         if result.returns_rows:
             rows = result.fetchall()
+            columns = list(result.keys())
         else:
             rows = []
 
-    state.result = rows
+    state.result = [dict(zip(columns, row)) for row in rows]
+    state.result_columns = columns
     
     log_event("sql_execution", {
         "sql": state.sql,
@@ -82,15 +89,63 @@ def executor_node(state: AgentState) -> AgentState:
 def analyst_node(state: AgentState) -> AgentState:
     if not state.result:
         state.analysis = "No se encontraron resultados."
-    else:
-        state.analysis = f"Se obtuvieron {len(state.result)} registros."
+        return state
+
+    analysis = analyze_result(
+        question=state.question,
+        sql=state.sql,
+        result=state.result
+    )
+    
+    state.analysis = (
+        f"{analysis.summary}\n\n"
+        f"Hallazgos:\n"
+        + "\n".join(f"- {item}" for item in analysis.key_findings)
+        + f"\n\nRecomendación:\n{analysis.recommendation}"
+    )
 
     log_event("sql_analysis", {
-        "rows_count": len(state.result) if state.result else 0,
-        "analysis": state.analysis
+        "sql": state.sql,
+        "summary": analysis.summary,
+        "key_findings": analysis.key_findings,
+        "recommendation": analysis.recommendation
     })
 
     return state
+
+
+def visualization_node(state: AgentState) -> AgentState:
+    if not state.result:
+        return state
+
+    decision = decide_visualization(
+        question=state.question,
+        columns=state.result_columns or [],
+        result=state.result
+    )
+
+    state.should_visualize = decision.should_visualize
+    state.chart_type = decision.chart_type
+
+    if not decision.should_visualize or decision.chart_type == "none":
+        return state
+
+    chart_path = create_chart(
+        data=state.result,
+        chart_type=decision.chart_type,
+        title=state.question
+    )
+
+    state.chart_path = chart_path
+
+    log_event("chart_generated", {
+        "sql": state.sql,
+        "chart_type": decision.chart_type,
+        "chart_path": chart_path
+    })
+
+    return state
+
 
 # 🧩 6. Approval node
 def approval_node(state: AgentState) -> AgentState:

@@ -138,9 +138,6 @@ def ask(question: str):
 
         result = workflow.invoke(state)
 
-        console.print(f"[bold yellow]Tipo de result:[/bold yellow] {type(result)}")
-        console.print(f"[bold yellow]Claves disponibles:[/bold yellow] {result.keys() if isinstance(result, dict) else 'No es dict'}")
-
         console.print("\n[cyan]Pregunta:[/cyan]")
         console.print(question)
 
@@ -154,6 +151,10 @@ def ask(question: str):
             console.print("\n[magenta]Resultados:[/magenta]")
             for row in result["result"][:10]:
                 console.print(row)
+        
+        if result.get("chart_path"):
+            console.print("\n[green]Gráfica generada:[/green]")
+            console.print(result["chart_path"])
 
         console.print("\n[blue]Análisis:[/blue]")
         console.print(result["analysis"])
