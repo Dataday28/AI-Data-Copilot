@@ -44,15 +44,20 @@ Respond ONLY in JSON with this format:
 """)
 
 
-def generate_sql(question: str) -> SQLQueryOutput:
+def generate_sql(question: str, memory_context: str = "") -> SQLQueryOutput:
     context = retrieve_context(question)
+    
+    full_context = f"""
+        {context}
 
-    prompt = build_prompt()
+        Conversation history:
+        {memory_context}
+    """
 
-    chain = prompt | llm.with_structured_output(SQLQueryOutput)
+    chain = build_prompt() | llm.with_structured_output(SQLQueryOutput)
 
     result = chain.invoke({
-        "context": context,
+        "context": full_context,
         "question": question
     })
 

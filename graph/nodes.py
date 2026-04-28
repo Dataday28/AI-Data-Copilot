@@ -15,7 +15,8 @@ def rag_node(state: AgentState) -> AgentState:
 
 # 🧩 2. SQL Generator
 def sql_node(state: AgentState) -> AgentState:
-    result = generate_sql(state.question)
+    memory_context = state.memory.get_context() if hasattr(state, "memory") else ""
+    result = generate_sql(state.question, memory_context)
 
     state.sql = result.sql
     state.sql_explanation = result.explanation
