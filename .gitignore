@@ -13,3 +13,5 @@ outputs/
 
 # Logs de auditoría
 logs.jsonl
+
+results.json

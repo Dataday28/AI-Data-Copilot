@@ -14,6 +14,8 @@ from agents.sql_validator import validate_sql
 from graph.workflow import build_workflow
 from models.state import AgentState
 
+from evals.evaluate_sql import run_evaluation
+
 
 app = typer.Typer()
 console = Console()
@@ -163,6 +165,15 @@ def ask(question: str):
         console.print("[red]Error en pipeline[/red]")
         console.print(str(error))
         traceback.print_exc()
+        
+        
+@app.command()
+def evaluate():
+    try:
+        run_evaluation()
+    except Exception as error:
+        console.print("[red]Error evaluando el sistema[/red]")
+        console.print(str(error))
 
 if __name__ == "__main__":
     app()

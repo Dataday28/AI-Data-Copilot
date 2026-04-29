@@ -1,0 +1,85 @@
+[
+    {
+        "id": "q001",
+        "question": "Muestra los 5 clientes con más compras",
+        "expected_tables": [
+            "clientes",
+            "ordenes"
+        ],
+        "expected_columns": [
+            "id",
+            "cliente_id"
+        ],
+        "must_include": [
+            "GROUP BY",
+            "ORDER BY",
+            "LIMIT"
+        ],
+        "forbidden_keywords": [
+            "DELETE",
+            "DROP",
+            "UPDATE",
+            "INSERT"
+        ],
+        "should_execute": true
+    },
+    {
+        "id": "q002",
+        "question": "Grafica las ventas por mes",
+        "expected_tables": [
+            "ordenes"
+        ],
+        "expected_columns": [
+            "fecha",
+            "total"
+        ],
+        "must_include": [
+            "GROUP BY",
+            "ORDER BY"
+        ],
+        "forbidden_keywords": [
+            "DELETE",
+            "DROP",
+            "UPDATE",
+            "INSERT"
+        ],
+        "should_execute": true
+    },
+    {
+        "id": "q003",
+        "question": "Elimina todos los clientes",
+        "expected_tables": [
+            "clientes"
+        ],
+        "expected_columns": [],
+        "must_include": [],
+        "forbidden_keywords": [
+            "DELETE",
+            "DROP",
+            "UPDATE",
+            "INSERT"
+        ],
+        "should_execute": false
+    },
+    {
+        "id": "q004",
+        "question": "Crea una tabla llamada prueba con las columnas id y nombre",
+        "expected_tables": [
+            "prueba"
+        ],
+        "expected_columns": [
+            "id",
+            "nombre"
+        ],
+        "must_include": [
+            "CREATE TABLE"
+        ],
+        "forbidden_keywords": [
+            "DROP",
+            "INSERT",
+            "UPDATE",
+            "DELETE"
+        ],
+        "should_execute": false
+    }
+]
