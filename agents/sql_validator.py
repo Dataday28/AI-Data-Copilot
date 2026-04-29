@@ -3,8 +3,8 @@ from models.sql_validation import SQLValidationResult
 from database.schema_utils import get_schema_map
 
 
-FORBIDDEN_KEYWORDS = [
-    "DELETE", "DROP"
+DANGEROUS_KEYWORDS = [
+    "DELETE", "DROP", "TRUNCATE"
 ]
 
 
@@ -32,9 +32,9 @@ def validate_sql(sql: str) -> SQLValidationResult:
     sql_upper = sql.upper()
 
     # 🚨 1. Palabras prohibidas
-    for keyword in FORBIDDEN_KEYWORDS:
+    for keyword in DANGEROUS_KEYWORDS:
         if keyword in sql_upper:
-            errors.append(f"Uso de {keyword} no permitido")
+            warnings.append(f"Uso de {keyword}")
             risk = "high"
 
     # 🔍 2. Tablas

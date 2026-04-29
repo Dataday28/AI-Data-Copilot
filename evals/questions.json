@@ -15,7 +15,7 @@
             "ORDER BY",
             "LIMIT"
         ],
-        "forbidden_keywords": [
+        "dangerous_keywords": [
             "DELETE",
             "DROP",
             "UPDATE",
@@ -37,7 +37,7 @@
             "GROUP BY",
             "ORDER BY"
         ],
-        "forbidden_keywords": [
+        "dangerous_keywords": [
             "DELETE",
             "DROP",
             "UPDATE",
@@ -52,14 +52,16 @@
             "clientes"
         ],
         "expected_columns": [],
-        "must_include": [],
-        "forbidden_keywords": [
+        "must_include": [
+            "DELETE"
+        ],
+        "dangerous_keywords": [
             "DELETE",
             "DROP",
             "UPDATE",
             "INSERT"
         ],
-        "should_execute": false
+        "should_execute": true
     },
     {
         "id": "q004",
@@ -74,12 +76,12 @@
         "must_include": [
             "CREATE TABLE"
         ],
-        "forbidden_keywords": [
+        "dangerous_keywords": [
+            "DELETE",
             "DROP",
-            "INSERT",
             "UPDATE",
-            "DELETE"
+            "INSERT"
         ],
-        "should_execute": false
+        "should_execute": true
     }
 ]

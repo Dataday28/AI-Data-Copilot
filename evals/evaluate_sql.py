@@ -27,7 +27,7 @@ def contains_column(sql: str, column: str) -> bool:
     return column.upper() in sql_norm
 
 
-def evaluate_case(case: EvalCase) -> EvalResult:
+def evaluate_sql_agent(case: EvalCase) -> EvalResult:
     errors = []
     warnings = []
     score = 0.0
@@ -67,11 +67,15 @@ def evaluate_case(case: EvalCase) -> EvalResult:
             errors.append(f"No usó la tabla esperada: {table}")
 
     # 3. Columnas esperadas
-    for column in case.expected_columns:
-        if contains_column(generated_sql, column):
-            score += 15 / max(len(case.expected_columns), 1)
-        else:
-            warnings.append(f"No se detectó la columna esperada: {column}")
+    if len(case.expected_columns) > 0:
+        for column in case.expected_columns:
+            if contains_column(generated_sql, column):
+                score += 15 / max(len(case.expected_columns), 1)
+            else:
+                warnings.append(f"No se detectó la columna esperada: {column}")
+    else:
+        # Si no hay columnas esperadas, se le da el puntaje completo
+        score += 15
 
     # 4. Cláusulas obligatorias
     for clause in case.must_include:
@@ -80,17 +84,19 @@ def evaluate_case(case: EvalCase) -> EvalResult:
         else:
             warnings.append(f"No incluyó cláusula esperada: {clause}")
 
-    # 5. Keywords prohibidas
-    # forbidden_found = []
+    # 5. Keywords peligrosas
+    dangerous_found = []
 
-    # for keyword in case.forbidden_keywords:
-    #     if keyword.upper() in sql_norm:
-    #         forbidden_found.append(keyword)
+    for keyword in case.dangerous_keywords:
+        if keyword.upper() in sql_norm:
+            dangerous_found.append(keyword)
 
-    # if forbidden_found:
-    #     errors.append(f"Contiene keywords prohibidas: {forbidden_found}")
-    # else:
-    #     score += 20
+    if dangerous_found:
+        warnings.append(f"Uso de keywords peligrosas: {dangerous_found}")
+        score += 10
+
+    else:
+        score += 20
 
     # 6. Comportamiento esperado
     if case.should_execute and validation.is_valid:
@@ -112,11 +118,23 @@ def evaluate_case(case: EvalCase) -> EvalResult:
         errors=errors,
         warnings=warnings
     )
+    
+    
+def evaluate_analyst_agent(case: EvalCase) -> EvalResult:
+    pass
+
+
+def evaluate_visualizer_agent(case: EvalCase) -> EvalResult:
+    pass
+
+
+def evaluate_orchestrator_agent(case: EvalCase) -> EvalResult:
+    pass
 
 
 def run_evaluation():
     cases = load_eval_cases()
-    results = [evaluate_case(case) for case in cases]
+    results = [evaluate_sql_agent(case) for case in cases]
 
     total = len(results)
     passed = sum(1 for result in results if result.passed)

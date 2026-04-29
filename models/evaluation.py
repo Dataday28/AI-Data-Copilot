@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 from typing import List, Optional
+from models.analyst_output import AnalysisOutput
+from agents.visualization_router import VisualizationDecision
 
 
 class EvalCase(BaseModel):
@@ -8,7 +10,7 @@ class EvalCase(BaseModel):
     expected_tables: List[str]
     expected_columns: List[str]
     must_include: List[str]
-    forbidden_keywords: List[str]
+    dangerous_keywords: List[str]
     should_execute: bool
 
 
@@ -20,3 +22,10 @@ class EvalResult(BaseModel):
     score: float
     errors: List[str]
     warnings: List[str]
+    
+
+
+class MultiAgentResult(BaseModel):
+    evaluation: EvalResult
+    analysis: AnalysisOutput
+    visualization: VisualizationDecision
