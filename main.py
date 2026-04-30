@@ -6,7 +6,7 @@ from database.connection import test_connection
 from database.schema_reader import get_database_schema, save_schema_markdown
 from config.settings import settings
 
-from rag.indexer import index_schema
+from rag.indexer import index_knowledge_base
 from rag.retriever import retrieve_context
 
 from agents.sql_agent import generate_sql
@@ -69,8 +69,8 @@ def schema_export():
 @app.command()
 def rag_index():
     try:
-        count = index_schema()
-        console.print(f"[green]Schema indexado correctamente[/green]")
+        count = index_knowledge_base()
+        console.print(f"[green]Knowledge base indexada[/green]")
         console.print(f"Chunks creados: [yellow]{count}[/yellow]")
     except Exception as error:
         console.print("[red]Error indexando schema[/red]")

@@ -1,4 +1,4 @@
-from rag.vectore_store import get_vector_store
+from rag.vector_store import get_vector_store
 
 
 def get_retriever():
@@ -6,7 +6,7 @@ def get_retriever():
 
     return vectorstore.as_retriever(
         search_type="similarity",
-        search_kwargs={"k": 4}
+        search_kwargs={"k": 8}
     )
 
 
@@ -14,13 +14,13 @@ def retrieve_context(query: str) -> str:
     retriever = get_retriever()
 
     improved_query = f"""
-Busca tablas de base de datos relevantes para la siguiente pregunta:
+        Find relevant database tables, columns, relationships, foreign keys, business rules and SQL examples for this question:
 
-{query}
-"""
+        {query}
+
+        Focus on joins, filters, aggregations, date logic and metrics.
+    """
 
     docs = retriever.invoke(improved_query)
 
-    context = "\n\n".join(doc.page_content for doc in docs)
-
-    return context
+    return "\n\n".join(doc.page_content for doc in docs)

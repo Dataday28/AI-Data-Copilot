@@ -16,6 +16,12 @@ from tools.chart_tool import create_chart
 # 🧩 1. RAG
 def rag_node(state: AgentState) -> AgentState:
     state.context = retrieve_context(state.question)
+    
+    log_event("rag_context", {
+        "question": state.question,
+        "context": state.context
+    })
+    
     return state
 
 
