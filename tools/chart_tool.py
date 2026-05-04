@@ -15,6 +15,9 @@ def create_chart(
     data: list[dict],
     chart_type: str,
     title: str,
+    x_column: str | None = None,
+    y_column: str | None = None,
+    color_column: str | None = None,
     output_dir: str = "outputs/charts"
 ) -> str:
     if not data:
@@ -27,21 +30,33 @@ def create_chart(
     if df.shape[1] < 2:
         raise ValueError("Se necesitan al menos 2 columnas para graficar")
 
-    x_col = df.columns[0]
-    y_col = df.columns[1]
+    x_col = x_column or df.columns[0]
+    y_col = y_column or df.columns[1]
 
     path = os.path.join(output_dir, f"{slugify(title)}.png")
 
     plt.figure(figsize=(10, 6))
 
+    # line
     if chart_type == "line":
         plt.plot(df[x_col], df[y_col], marker="o")
 
+    # pie
     elif chart_type == "pie":
         plt.pie(df[y_col], labels=df[x_col], autopct="%1.1f%%")
 
-    else:
+    # bar
+    elif chart_type == "bar":
         plt.bar(df[x_col], df[y_col])
+
+    # scatter
+    elif chart_type == "scatter":
+        plt.scatter(df[x_col], df[y_col])
+
+    # heatmap
+    elif chart_type == "heatmap":
+        plt.imshow(df.corr(), cmap="coolwarm")
+        plt.colorbar()
 
     plt.title(title)
     plt.xlabel(x_col)

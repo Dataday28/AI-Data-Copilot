@@ -8,7 +8,7 @@ from models.state import AgentState
 from agents.sql_agent import generate_sql
 from agents.sql_validator import validate_sql
 from agents.analyst_agent import analyze_result
-from agents.visualization_router import decide_visualization
+from agents.chart_selector_agent import select_chart
 
 from tools.chart_tool import create_chart
 
@@ -120,34 +120,77 @@ def analyst_node(state: AgentState) -> AgentState:
     return state
 
 
+# def visualization_node(state: AgentState) -> AgentState:
+#     if not state.result:
+#         return state
+
+#     decision = decide_visualization(
+#         question=state.question,
+#         columns=state.result_columns or [],
+#         result=state.result
+#     )
+
+#     state.should_visualize = decision.should_visualize
+#     state.chart_type = decision.chart_type
+
+#     if not decision.should_visualize or decision.chart_type == "none":
+#         return state
+
+#     chart_path = create_chart(
+#         data=state.result,
+#         chart_type=decision.chart_type,
+#         title=state.question
+#     )
+
+#     state.chart_path = chart_path
+
+#     log_event("chart_generated", {
+#         "sql": state.sql,
+#         "chart_type": decision.chart_type,
+#         "chart_path": chart_path
+#     })
+
+#     return state
+
 def visualization_node(state: AgentState) -> AgentState:
     if not state.result:
         return state
 
-    decision = decide_visualization(
+    selection = select_chart(
         question=state.question,
         columns=state.result_columns or [],
-        result=state.result
+        sample_rows=state.result
     )
 
-    state.should_visualize = decision.should_visualize
-    state.chart_type = decision.chart_type
+    state.should_visualize = selection.should_visualize
+    state.chart_type = selection.chart_type
+    state.chart_reason = selection.reason
+    state.x_column = selection.x_column
+    state.y_column = selection.y_column
+    state.color_column = selection.color_column
 
-    if not decision.should_visualize or decision.chart_type == "none":
+    if not selection.should_visualize:
         return state
 
-    chart_path = create_chart(
+    if selection.chart_type in ["none", "table"]:
+        return state
+
+    state.chart_path = create_chart(
         data=state.result,
-        chart_type=decision.chart_type,
-        title=state.question
+        chart_type=selection.chart_type,
+        title=state.question,
+        x_column=selection.x_column,
+        y_column=selection.y_column,
+        color_column=selection.color_column
     )
-
-    state.chart_path = chart_path
-
+    
     log_event("chart_generated", {
         "sql": state.sql,
-        "chart_type": decision.chart_type,
-        "chart_path": chart_path
+        "chart_type": selection.chart_type,
+        "x_column": selection.x_column,
+        "y_column": selection.y_column,
+        "color_column": selection.color_column,
+        "chart_path": state.chart_path
     })
 
     return state

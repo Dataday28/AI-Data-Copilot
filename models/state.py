@@ -22,3 +22,8 @@ class AgentState(BaseModel):
     should_visualize: bool = False
     chart_type: Optional[str] = None
     chart_path: Optional[str] = None
+    
+    chart_reason: str | None = None
+    x_column: str | None = None
+    y_column: str | None = None
+    color_column: str | None = None
