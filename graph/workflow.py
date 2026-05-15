@@ -9,8 +9,11 @@ from graph.nodes import (
     analyst_node,
     visualization_node,
     approval_node,
+    approval_report_node,
+    report_node,
     should_continue,
-    after_approval
+    after_approval,
+    after_report_approval
 )
 
 
@@ -24,6 +27,8 @@ def build_workflow():
     graph.add_node("executor", executor_node)
     graph.add_node("analyst", analyst_node)
     graph.add_node("visualization", visualization_node)
+    graph.add_node("approve_report", approval_report_node)
+    graph.add_node("report", report_node)
 
     # flujo principal
     graph.set_entry_point("rag")
@@ -53,13 +58,16 @@ def build_workflow():
 
     graph.add_edge("executor", "analyst")
     graph.add_edge("analyst", "visualization")
+    graph.add_edge("visualization", "approve_report")
+
     graph.add_conditional_edges(
-        "visualization",
-        lambda state: "end_error" if not state.chart_path else END,
+        "approve_report",
+        after_report_approval,
         {
-            "end_error": END,
-            "end": END
+            "generate_report": "report",
+            "end_without_report": END
         }
     )
+    graph.add_edge("report", END)
 
     return graph.compile()

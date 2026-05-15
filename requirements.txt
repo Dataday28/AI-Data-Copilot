@@ -10,3 +10,4 @@ chromadb
 langgraph
 matplotlib
 pandas
+weasyprint

@@ -1,3 +1,6 @@
+from decimal import Decimal
+from models.report import QueryContext
+from agents.report_agent import generate_report
 from rag.retriever import retrieve_context
 from database.connection import get_engine
 from sqlalchemy import text
@@ -73,11 +76,7 @@ def executor_node(state: AgentState) -> AgentState:
             conn.commit()
 
         # 1. Verificar si hay columnas
-        if result.returns_rows:
-            rows = result.fetchall()
-            columns = list(result.keys())
-        else:
-            rows = []
+        if not result.returns_rows:
             state.analysis = "La consulta se ejecutó correctamente pero no devolvió filas."
             state.should_visualize = False
             state.chart_type = "none"
@@ -90,8 +89,21 @@ def executor_node(state: AgentState) -> AgentState:
             state.result_columns = []
 
             return state
+        
+        rows = result.fetchall()
+        columns = list(result.keys())
+    
+    raw_results = [dict(zip(columns, row)) for row in rows]
+    
+    cleaned_results = []
+    for row in raw_results:
+        cleaned_row = {
+            k: (float(v) if isinstance(v, Decimal) else v) 
+            for k, v in row.items()
+        }
+        cleaned_results.append(cleaned_row)
 
-    state.result = [dict(zip(columns, row)) for row in rows]
+    state.result = cleaned_results
     state.result_columns = columns
     
     log_event("sql_execution", {
@@ -120,6 +132,7 @@ def analyst_node(state: AgentState) -> AgentState:
         + "\n".join(f"- {item}" for item in analysis.key_findings)
         + f"\n\nRecomendación:\n{analysis.recommendation}"
     )
+    state.recommendations = [analysis.recommendation]
 
     log_event("sql_analysis", {
         "sql": state.sql,
@@ -131,37 +144,6 @@ def analyst_node(state: AgentState) -> AgentState:
     return state
 
 
-# def visualization_node(state: AgentState) -> AgentState:
-#     if not state.result:
-#         return state
-
-#     decision = decide_visualization(
-#         question=state.question,
-#         columns=state.result_columns or [],
-#         result=state.result
-#     )
-
-#     state.should_visualize = decision.should_visualize
-#     state.chart_type = decision.chart_type
-
-#     if not decision.should_visualize or decision.chart_type == "none":
-#         return state
-
-#     chart_path = create_chart(
-#         data=state.result,
-#         chart_type=decision.chart_type,
-#         title=state.question
-#     )
-
-#     state.chart_path = chart_path
-
-#     log_event("chart_generated", {
-#         "sql": state.sql,
-#         "chart_type": decision.chart_type,
-#         "chart_path": chart_path
-#     })
-
-#     return state
 
 def visualization_node(state: AgentState) -> AgentState:
     if not state.result:
@@ -263,3 +245,77 @@ def after_approval(state: AgentState) -> str:
     })
     
     return "end_cancelled"
+
+def approval_report_node(state: AgentState) -> AgentState:
+    user_input = input("\n¿Deseas generar el reporte? (y/n): ").lower()
+
+    state.approved_report = user_input == "y"
+
+    log_event("report_approval", {
+        "sql": state.sql,
+        "approved_report": state.approved_report
+    })
+
+    return state
+
+def after_report_approval(state: AgentState) -> str:
+    if state.approved_report:
+        log_event("report_approval_accepted", {
+            "sql": state.sql
+        })
+        return "generate_report"
+
+    log_event("report_approval_rejected", {
+        "sql": state.sql
+    })
+    return "end_without_report"
+
+
+def report_node(state: AgentState) -> AgentState:
+    state.report_context = QueryContext(
+        user_question=state.question,
+        sql_query=state.sql,
+        query_results=state.result,
+        column_names=state.result_columns or [],
+        analysis_text=state.analysis,
+        recommendations=state.recommendations or []
+    )
+    
+    req_report = QueryContext(
+        user_question=state.question,
+        sql_query=state.sql,
+        query_results=state.result,
+        column_names=state.result_columns or [],
+        analysis_text=state.analysis,
+        recommendations=state.recommendations or []
+    )
+    
+    print(req_report)
+    
+    log_event("req_report_generated", {
+        "user_question": state.question,
+        "sql_query": state.sql,
+        "query_results": state.result,
+        "column_names": state.result_columns or [],
+        "analysis_text": state.analysis,
+        "recommendations": state.recommendations or []
+    })
+
+    report = generate_report(
+        context=state.report_context,
+        output_path="report_1.html",
+        output_pathpdf="report_1.pdf"
+    )
+
+    state.report_result = report
+    
+    log_event("report_generated", {
+        "sql": state.sql,
+        "report_path": report.html_path,
+        "report_pathpdf": report.pdf_path,
+        "charts_generated": report.charts_generated,
+        "sections": report.sections,
+        "generated_at": report.generated_at
+    })
+
+    return state
