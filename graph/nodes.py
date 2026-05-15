@@ -78,6 +78,18 @@ def executor_node(state: AgentState) -> AgentState:
             columns = list(result.keys())
         else:
             rows = []
+            state.analysis = "La consulta se ejecutó correctamente pero no devolvió filas."
+            state.should_visualize = False
+            state.chart_type = "none"
+            state.chart_reason = "No hay datos para visualizar"
+            state.chart_path = None
+            state.x_column = None
+            state.y_column = None
+            state.color_column = None
+            state.result = []
+            state.result_columns = []
+
+            return state
 
     state.result = [dict(zip(columns, row)) for row in rows]
     state.result_columns = columns
@@ -94,7 +106,6 @@ def executor_node(state: AgentState) -> AgentState:
 # 🧩 5. Analyst (simple por ahora)
 def analyst_node(state: AgentState) -> AgentState:
     if not state.result:
-        state.analysis = "No se encontraron resultados."
         return state
 
     analysis = analyze_result(

@@ -53,6 +53,13 @@ def build_workflow():
 
     graph.add_edge("executor", "analyst")
     graph.add_edge("analyst", "visualization")
-    graph.add_edge("visualization", END)
+    graph.add_conditional_edges(
+        "visualization",
+        lambda state: "end_error" if not state.chart_path else END,
+        {
+            "end_error": END,
+            "end": END
+        }
+    )
 
     return graph.compile()

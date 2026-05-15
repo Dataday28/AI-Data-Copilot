@@ -153,10 +153,15 @@ def ask(question: str):
             console.print("\n[magenta]Resultados:[/magenta]")
             for row in result["result"][:10]:
                 console.print(row)
+            console.print(f"\n[magenta]Total de filas: {len(result['result'])})[/magenta]")
+        else:
+            console.print("\n[yellow]No se encontraron resultados.[/yellow]")
         
         if result.get("chart_path"):
             console.print("\n[green]Gráfica generada:[/green]")
             console.print(result["chart_path"])
+        else:
+            console.print("\n[yellow]No se generó gráfica.[/yellow]")
 
         console.print("\n[blue]Análisis:[/blue]")
         console.print(result["analysis"])
