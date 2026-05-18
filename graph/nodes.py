@@ -280,30 +280,9 @@ def report_node(state: AgentState) -> AgentState:
         analysis_text=state.analysis,
         recommendations=state.recommendations or []
     )
-    
-    req_report = QueryContext(
-        user_question=state.question,
-        sql_query=state.sql,
-        query_results=state.result,
-        column_names=state.result_columns or [],
-        analysis_text=state.analysis,
-        recommendations=state.recommendations or []
-    )
-    
-    print(req_report)
-    
-    log_event("req_report_generated", {
-        "user_question": state.question,
-        "sql_query": state.sql,
-        "query_results": state.result,
-        "column_names": state.result_columns or [],
-        "analysis_text": state.analysis,
-        "recommendations": state.recommendations or []
-    })
 
     report = generate_report(
         context=state.report_context,
-        output_path="report_1.html",
         output_pathpdf="report_1.pdf"
     )
 
@@ -311,7 +290,6 @@ def report_node(state: AgentState) -> AgentState:
     
     log_event("report_generated", {
         "sql": state.sql,
-        "report_path": report.html_path,
         "report_pathpdf": report.pdf_path,
         "charts_generated": report.charts_generated,
         "sections": report.sections,

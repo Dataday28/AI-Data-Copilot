@@ -14,7 +14,6 @@ class QueryContext(BaseModel):
 
 
 class ReportResult(BaseModel):
-    html_path: str
     pdf_path: str | None
     charts_generated: int
     sections: List[str]

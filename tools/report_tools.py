@@ -7,6 +7,8 @@ import io
 import json
 from datetime import datetime
 from models.report import QueryContext
+import re
+from weasyprint import HTML
 
 tools = [
     {
@@ -87,17 +89,9 @@ tools = [
                 "recommendations": {
                     "type": "array",
                     "items": {"type": "string"}
-                },
-                "charts_b64":   {
-                    "type": "array",
-                    "items": {"type": "string"},
-                    "description": "Gráficas en base64 PNG."
-                },
-                "table_html":   {"type": "string"},
-                "sql_query":    {"type": "string"},
-                "output_path":  {"type": "string"}
+                }
             },
-            "required": ["title", "summary", "analysis", "recommendations", "output_path"]
+            "required": ["title", "summary", "analysis", "recommendations"]
         }
     }
 ]
@@ -213,6 +207,7 @@ def generate_chart(
     buf = io.BytesIO()
     os.makedirs("reports", exist_ok=True)
     plt.savefig("reports/chart.png", format="png", dpi=150, bbox_inches="tight")
+    plt.savefig(buf, format="png", dpi=150, bbox_inches="tight")
     plt.close(fig)
     buf.seek(0)
     return base64.b64encode(buf.read()).decode("utf-8")
@@ -238,13 +233,18 @@ def extract_key_metrics(query_results: list[dict], column_names: list[str]) -> s
 
     return json.dumps(metrics)
 
+def slugify(text: str) -> str:
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9áéíóúñü]+", "_", text)
+    text = text.strip("_")
+    return text[:50] or "chart"
+
 
 def build_html_report(
     title: str,
     summary: str,
     analysis: str,
     recommendations: list[str],
-    output_path: str,
     charts_b64: list[str] = None,
     table_html: str = "",
     sql_query: str = ""
@@ -331,7 +331,7 @@ def build_html_report(
 
     <section>
       <h2>Visualizaciones</h2>
-      <div class="chart-container"><img src="reports/chart.png" alt="Chart"></div>
+      <div class="chart-container"><img src="chart.png" alt="Chart"></div>
     </section>
 
     <section>
@@ -351,11 +351,14 @@ def build_html_report(
 </body>
 </html>"""
 
-    os.path(f"reports/{output_path}")
+    html_path = os.path.join("reports", f"{slugify(title)}.html")
+    output_pathpdf = os.path.join("reports", f"{slugify(title)}.pdf")
     
-    with open(f"reports/{output_path}", "w", encoding="utf-8") as f:
+    HTML(string=html).write_pdf(output_pathpdf)
+    
+    with open(html_path, "w", encoding="utf-8") as f:
         f.write(html)
-    return f"Reporte guardado en: {output_path}"
+    return f"Reporte guardado en: {html_path} y {output_pathpdf}"
 
 
 def results_to_html_table(query_results: list[dict], column_names: list[str], max_rows: int = 50) -> str:
@@ -402,7 +405,6 @@ def process_tool_call(tool_name: str, tool_input: dict, context: "QueryContext")
             summary=tool_input["summary"],
             analysis=tool_input["analysis"],
             recommendations=tool_input["recommendations"],
-            output_path=tool_input["output_path"],
             charts_b64=tool_input.get("charts_b64", []),
             table_html=tool_input.get("table_html", ""),
             sql_query=tool_input.get("sql_query", "")
