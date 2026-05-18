@@ -1,9 +1,3 @@
-# pyrefly: ignore [missing-import]
-from rag.retriever import retrieve_context
-from rag.indexer import index_knowledge_base
-from database.schema_reader import save_schema_markdown
-from database.schema_reader import get_database_schema
-from database.connection import test_connection
 import streamlit as st
 import pandas as pd
 
@@ -18,6 +12,11 @@ if str(raiz_proyecto) not in sys.path:
 from graph.workflow_streamlit import build_streamlit_workflow
 from models.state import AgentState
 from ui.streamlit_helpers import execute_approved_sql
+from rag.retriever import retrieve_context
+from rag.indexer import index_knowledge_base
+from database.schema_reader import save_schema_markdown
+from database.schema_reader import get_database_schema
+from database.connection import test_connection
 
 
 st.set_page_config(

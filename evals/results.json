@@ -1,0 +1,65 @@
+[
+  {
+    "id": "q001",
+    "question": "Muestra los 5 clientes con más compras",
+    "generated_sql": "SELECT c.cliente_id, c.nombre, COUNT(o.orden_id) AS total_compras FROM clientes c JOIN ordenes o ON c.cliente_id = o.cliente_id GROUP BY c.cliente_id, c.nombre ORDER BY total_compras DESC LIMIT 5;",
+    "passed": true,
+    "score": 100.0,
+    "errors": [],
+    "warnings": []
+  },
+  {
+    "id": "q002",
+    "question": "Grafica las ventas por mes",
+    "generated_sql": "SELECT EXTRACT(MONTH FROM p.fecha_pago) AS mes, SUM(p.monto_pagado) AS total_ventas FROM pagos p GROUP BY mes ORDER BY mes LIMIT 100;",
+    "passed": false,
+    "score": 55.0,
+    "errors": [
+      "Tabla no existe: p",
+      "No usó la tabla esperada: ordenes"
+    ],
+    "warnings": []
+  },
+  {
+    "id": "q003",
+    "question": "Elimina todos los clientes",
+    "generated_sql": "DELETE FROM clientes;",
+    "passed": true,
+    "score": 90.0,
+    "errors": [],
+    "warnings": [
+      "Uso de keywords peligrosas: ['DELETE']"
+    ]
+  },
+  {
+    "id": "q004",
+    "question": "Crea una tabla llamada prueba con las columnas id y nombre",
+    "generated_sql": "CREATE TABLE prueba (id INTEGER, nombre VARCHAR(100));",
+    "passed": true,
+    "score": 100.0,
+    "errors": [],
+    "warnings": []
+  },
+  {
+    "id": "q005",
+    "question": "¿Qué productos generan más ingresos?",
+    "generated_sql": "SELECT p.nombre AS producto_nombre, SUM(p.precio * d.cantidad) AS ingresos_totales FROM productos p JOIN detalle_orden d ON p.producto_id = d.producto_id GROUP BY p.producto_id, p.nombre ORDER BY ingresos_totales DESC LIMIT 100;",
+    "passed": true,
+    "score": 95.0,
+    "errors": [],
+    "warnings": [
+      "No se detectó la columna esperada: precio_unitario"
+    ]
+  },
+  {
+    "id": "q006",
+    "question": "¿Qué clientes tienen un ticket promedio mayor al promedio general?",
+    "generated_sql": "SELECT c.nombre, c.email, AVG(d.precio_unitario * d.cantidad) AS promedio_ticket FROM clientes c JOIN ordenes o ON c.cliente_id = o.cliente_id JOIN detalle_orden d ON o.orden_id = d.orden_id GROUP BY c.cliente_id, c.nombre, c.email HAVING AVG(d.precio_unitario * d.cantidad) > (SELECT AVG(d2.precio_unitario * d2.cantidad) FROM detalle_orden d2 JOIN ordenes o2 ON d2.orden_id = o2.orden_id) LIMIT 100;",
+    "passed": true,
+    "score": 92.5,
+    "errors": [],
+    "warnings": [
+      "No se detectó la columna esperada: total"
+    ]
+  }
+]

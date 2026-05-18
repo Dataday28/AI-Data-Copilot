@@ -14,7 +14,6 @@ class QueryContext(BaseModel):
 
 
 class ReportResult(BaseModel):
-    pdf_path: str | None
     charts_generated: int
     sections: List[str]
     generated_at: str

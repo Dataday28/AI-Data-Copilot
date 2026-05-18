@@ -163,8 +163,9 @@ def ask(question: str):
         else:
             console.print("\n[yellow]No se generó gráfica.[/yellow]")
             
-        if result["report_result"]:
-            console.print("\n[green]Reporte generado con éxito![/green]")
+        if result.get("report_result"):
+            console.print("\n[green]Reporte generado con éxito en:[/green]")
+            console.print("reports")
         else:
             console.print("\n[yellow]No se generó reporte.[/yellow]")
 

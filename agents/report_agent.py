@@ -1,3 +1,4 @@
+from config.settings import settings
 from tools.report_tools import build_html_report
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
@@ -30,6 +31,13 @@ Esos datos se inyectan automáticamente por el sistema. Mantén tus respuestas b
 REPORT_AGENT_MAX_TOKENS = 1200
 MAX_AGENT_TURNS = 6
 
+llm = ChatOpenAI(
+    base_url=settings.llm_base_url,
+    api_key=settings.llm_api_key,
+    model=settings.llm_model,
+    temperature=0
+)
+
 
 def generate_report(context: QueryContext) -> ReportResult:
     """
@@ -42,13 +50,7 @@ def generate_report(context: QueryContext) -> ReportResult:
     Returns:
         ReportResult con las rutas y metadata del reporte generado.
     """
-    client = ChatOpenAI(
-        base_url="http://127.0.0.1:8085/v1",
-        api_key="lm-studio",
-        model="qwen/qwen3-vl-4b",
-        max_tokens=REPORT_AGENT_MAX_TOKENS,
-        temperature=0
-    ).bind_tools(to_openai_tools(tools))
+    client = llm.bind_tools(to_openai_tools(tools))
 
     # Preparar datos para el agente
     results_sample = context.query_results[:5]  # Solo muestra al LLM
