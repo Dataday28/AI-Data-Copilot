@@ -15,7 +15,7 @@ from graph.workflow import build_workflow
 from models.state import AgentState
 
 from evals.evaluate_sql import run_evaluation
-
+from mcp_server import server
 
 app = typer.Typer()
 console = Console()
@@ -179,6 +179,15 @@ def evaluate():
     except Exception as error:
         console.print("[red]Error evaluando el sistema[/red]")
         console.print(str(error))
+        
+@app.command()
+def mcp_server():
+    try:
+        server
+    except Exception as error:
+        console.print("[red]Error en MCP server[/red]")
+        console.print(str(error))
+        traceback.print_exc()
 
 if __name__ == "__main__":
     app()

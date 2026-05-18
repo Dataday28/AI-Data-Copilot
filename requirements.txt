@@ -11,3 +11,4 @@ langgraph
 matplotlib
 pandas
 weasyprint
+mcp
