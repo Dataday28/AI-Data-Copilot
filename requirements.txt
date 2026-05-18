@@ -12,3 +12,6 @@ matplotlib
 pandas
 weasyprint
 mcp
+dspy-ai
+streamlit
+torchvision

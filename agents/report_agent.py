@@ -31,7 +31,7 @@ REPORT_AGENT_MAX_TOKENS = 1200
 MAX_AGENT_TURNS = 6
 
 
-def generate_report(context: QueryContext, output_pathpdf: str = "reporte.pdf") -> ReportResult:
+def generate_report(context: QueryContext) -> ReportResult:
     """
     Genera un reporte HTML completo a partir del contexto de la query.
 
@@ -148,10 +148,7 @@ INSTRUCCIÓN:
         sections = ["Resumen Ejecutivo", "Visualizaciones",
                     "Análisis Detallado", "Recomendaciones", "Datos", "SQL"]
 
-    # HTML(output_path).write_pdf(output_pathpdf)
-
     return ReportResult(
-        pdf_path=output_pathpdf,
         charts_generated=charts_generated,
         sections=sections,
         generated_at=datetime.now().isoformat()

@@ -283,14 +283,12 @@ def report_node(state: AgentState) -> AgentState:
 
     report = generate_report(
         context=state.report_context,
-        output_pathpdf="report_1.pdf"
     )
 
     state.report_result = report
     
     log_event("report_generated", {
         "sql": state.sql,
-        "report_pathpdf": report.pdf_path,
         "charts_generated": report.charts_generated,
         "sections": report.sections,
         "generated_at": report.generated_at

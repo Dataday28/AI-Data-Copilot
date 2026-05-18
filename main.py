@@ -162,6 +162,11 @@ def ask(question: str):
             console.print(result["chart_path"])
         else:
             console.print("\n[yellow]No se generó gráfica.[/yellow]")
+            
+        if result["report_result"]:
+            console.print("\n[green]Reporte generado con éxito![/green]")
+        else:
+            console.print("\n[yellow]No se generó reporte.[/yellow]")
 
         console.print("\n[blue]Análisis:[/blue]")
         console.print(result["analysis"])
@@ -179,15 +184,6 @@ def evaluate():
     except Exception as error:
         console.print("[red]Error evaluando el sistema[/red]")
         console.print(str(error))
-        
-@app.command()
-def mcp_server():
-    try:
-        server
-    except Exception as error:
-        console.print("[red]Error en MCP server[/red]")
-        console.print(str(error))
-        traceback.print_exc()
 
 if __name__ == "__main__":
     app()
