@@ -8,6 +8,8 @@ Este proyecto fue dessarrollado para modelos de IA open source y ejecutables loc
 
 Tambien se puede usar con modelos de IA cerrados como GPT-3.5, GPT-4, Gemini, etc. para ello se debe configurar correctamente las variables de entorno y las herramientas de IA y se recomienda usar con precaucion.
 
+En este proyecto se uso PostgreSQL como motor de base de datos principal, y qwen3-vl-4b como modelo de IA principal, junto con bge-m3 para el sistema RAG.
+
 ---
 
 # Características principales
@@ -303,6 +305,41 @@ Acceder desde:
 
 ```text
 http://localhost:8501
+```
+
+---
+
+# Docker
+
+Construir la imagen:
+
+```bash
+docker build -t ai-data-copilot .
+```
+
+Ejecutar Streamlit pasando variables de entorno desde `.env`:
+
+```bash
+docker run --rm -it --env-file .env -p 8501:8501 ai-data-copilot
+```
+
+Acceder desde:
+
+```text
+http://localhost:8501
+```
+
+Si usas SQLite, `data/` y `chroma_db/` se pueden montar como volúmenes para conservar la base y el índice RAG:
+
+```bash
+docker run --rm -it --env-file .env -p 8501:8501 -v "$(pwd)/data:/app/data" -v "$(pwd)/chroma_db:/app/chroma_db" ai-data-copilot
+```
+
+Si el LLM o la base de datos corren en tu máquina host, dentro del contenedor `localhost` apunta al contenedor. En Docker Desktop puedes usar `host.docker.internal`, por ejemplo:
+
+```env
+LLM_BASE_URL=http://host.docker.internal:1234/v1
+POSTGRES_HOST=host.docker.internal
 ```
 
 ---
